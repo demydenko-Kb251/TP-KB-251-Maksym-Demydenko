@@ -1,53 +1,57 @@
-import sys
+from sys import argv
 from Student import Student
 from Utils import Utils
 
 
-def read_student():
-    return tuple(input(field + ": ").strip() for field in Utils.FIELDS)
-
-
-def menu(group):
-    while True:
-        command = input("\nadd / edit / delete / print / exit: ").strip().lower()
-        try:
-            if command == "add":
-                group.add(Student(*read_student()))
-                print("Student added")
-            elif command == "edit":
-                group.display()
-                index = int(input("Student number: ")) - 1
-                if not 0 <= index < len(group.students):
-                    raise IndexError("Invalid student number")
-                group.edit(index, *read_student())
-                print("Student updated")
-            elif command == "delete":
-                group.display()
-                group.delete(int(input("Student number: ")) - 1)
-                print("Student deleted")
-            elif command == "print":
-                group.display()
-            elif command == "exit":
-                break
-            else:
-                print("Unknown command")
-        except (ValueError, IndexError) as error:
-            print("Error:", error)
+def readStudent():
+    name = input("Please enter student name: ").strip()
+    phone = input("Please enter student phone: ").strip()
+    group = input("Please enter student group: ").strip()
+    email = input("Please enter student email: ").strip()
+    return Student(name, phone, group, email)
 
 
 def main():
-    if len(sys.argv) != 2:
+    if len(argv) != 2:
         print("Usage: python lab_03.py lab3.csv")
         return
-    try:
-        filename = sys.argv[1]
-        group = Utils.load(filename)
-        print(f"Loaded: {len(group.students)} students")
-        menu(group)
-        Utils.save(filename, group)
-        print("Saved:", filename)
-    except (OSError, ValueError) as error:
-        print("Error:", error)
+    fileName = argv[1]
+    group = Utils.loadFromFile(fileName)
+    print(f"Loaded: {len(group.students)} students")
+    while True:
+        chouse = input("Please specify the action [ C create, U update, D delete, P print, X exit ] ").strip().lower()
+        match chouse:
+            case "c":
+                print("New element will be created:")
+                group.addNewElement(readStudent())
+                print("New element has been added")
+                group.printAllList()
+            case "u":
+                print("Existing element will be updated")
+                name = input("Please enter name to be updated: ").strip()
+                if group.findElement(name) == -1:
+                    print("Element was not found")
+                else:
+                    group.updateElement(name, readStudent())
+                    print("Element has been updated")
+                group.printAllList()
+            case "d":
+                print("Element will be deleted")
+                name = input("Please enter name to be deleted: ").strip()
+                if group.deleteElement(name):
+                    print("Element has been deleted")
+                else:
+                    print("Element was not found")
+            case "p":
+                print("List will be printed")
+                group.printAllList()
+            case "x":
+                Utils.saveToFile(fileName, group)
+                print(f"Saved: {fileName}")
+                print("Exit()")
+                break
+            case _:
+                print("Wrong choice")
 
 
 if __name__ == "__main__":

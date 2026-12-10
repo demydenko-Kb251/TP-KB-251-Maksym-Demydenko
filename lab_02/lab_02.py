@@ -1,101 +1,127 @@
 import csv
-import sys
+from sys import argv
 
+# Based on the teacher's lab_01.py example.
+# A sorted list of dictionaries; four fields for each student.
 FIELDS = ("name", "phone", "group", "email")
+students = []
 
 
-def sort_students(students):
-    students.sort(key=lambda student: student["name"].casefold())
+def printAllList():
+    for elem in students:
+        print("Student name is " + elem["name"] + ", Phone is " + elem["phone"]
+              + ", Group is " + elem["group"] + ", Email is " + elem["email"])
 
 
-def add_student(students, name, phone, group, email):
-    students.append(dict(zip(FIELDS, (name, phone, group, email))))
-    sort_students(students)
+def readStudent():
+    name = input("Please enter student name: ").strip()
+    phone = input("Please enter student phone: ").strip()
+    group = input("Please enter student group: ").strip()
+    email = input("Please enter student email: ").strip()
+    return dict(zip(FIELDS, (name, phone, group, email)))
 
 
-def edit_student(students, index, name, phone, group, email):
-    if not 0 <= index < len(students):
-        raise IndexError("Invalid student number")
-    students[index] = dict(zip(FIELDS, (name, phone, group, email)))
-    sort_students(students)
+def insertSorted(newItem):
+    # Find the insert position, as in the original example.
+    insertPosition = 0
+    for item in students:
+        if newItem["name"].casefold() > item["name"].casefold():
+            insertPosition += 1
+        else:
+            break
+    students.insert(insertPosition, newItem)
 
 
-def delete_student(students, index):
-    if not 0 <= index < len(students):
-        raise IndexError("Invalid student number")
-    students.pop(index)
+def addNewElement(newItem=None):
+    if newItem is None:
+        newItem = readStudent()
+    insertSorted(newItem)
+    print("New element has been added")
 
 
-def print_students(students):
-    print("\nNo. | Name | Phone | Group | Email")
-    for i, student in enumerate(students, 1):
-        print(f"{i}. " + " | ".join(student[field] for field in FIELDS))
-    if not students:
-        print("No students")
+def findElement(name):
+    for item in students:
+        if name.casefold() == item["name"].casefold():
+            return students.index(item)
+    return -1
 
 
-def read_student():
-    return tuple(input(field + ": ").strip() for field in FIELDS)
+def deleteElement(name=None):
+    if name is None:
+        name = input("Please enter name to be deleted: ").strip()
+    deletePosition = findElement(name)
+    if deletePosition == -1:
+        print("Element was not found")
+        return False
+    del students[deletePosition]
+    print("Element has been deleted")
+    return True
 
 
-def menu(students):
-    while True:
-        command = input("\nadd / edit / delete / print / exit: ").strip().lower()
-        try:
-            if command == "add":
-                add_student(students, *read_student())
-                print("Student added")
-            elif command == "edit":
-                print_students(students)
-                index = int(input("Student number: ")) - 1
-                if not 0 <= index < len(students):
-                    raise IndexError("Invalid student number")
-                edit_student(students, index, *read_student())
-                print("Student updated")
-            elif command == "delete":
-                print_students(students)
-                delete_student(students, int(input("Student number: ")) - 1)
-                print("Student deleted")
-            elif command == "print":
-                print_students(students)
-            elif command == "exit":
-                break
-            else:
-                print("Unknown command")
-        except (ValueError, IndexError) as error:
-            print("Error:", error)
+def updateElement(name=None, newItem=None):
+    if name is None:
+        name = input("Please enter name to be updated: ").strip()
+    updatePosition = findElement(name)
+    if updatePosition == -1:
+        print("Element was not found")
+        return False
+    if newItem is None:
+        newItem = readStudent()
+    # Delete the old record and insert the updated one in sorted order.
+    del students[updatePosition]
+    insertSorted(newItem)
+    print("Element has been updated")
+    return True
 
 
-def load_students(filename):
-    with open(filename, encoding="utf-8-sig", newline="") as file:
+def loadFromFile(fileName):
+    with open(fileName, "r", encoding="utf-8-sig", newline="") as file:
         reader = csv.DictReader(file)
-        if not reader.fieldnames or not set(FIELDS).issubset(reader.fieldnames):
-            raise ValueError("CSV must contain name,phone,group,email")
-        students = [{field: row[field] for field in FIELDS} for row in reader]
-    sort_students(students)
-    return students
+        if not set(FIELDS).issubset(reader.fieldnames or []):
+            raise ValueError("CSV must contain name, phone, group, email")
+        students.clear()
+        for row in reader:
+            insertSorted({field: row[field] for field in FIELDS})
+    print(f"Loaded: {len(students)} students")
 
 
-def save_students(filename, students):
-    with open(filename, "w", encoding="utf-8", newline="") as file:
+def saveToFile(fileName):
+    with open(fileName, "w", encoding="utf-8", newline="") as file:
         writer = csv.DictWriter(file, fieldnames=FIELDS)
         writer.writeheader()
         writer.writerows(students)
+    print(f"Saved: {fileName}")
 
 
 def main():
-    if len(sys.argv) != 2:
+    if len(argv) != 2:
         print("Usage: python lab_02.py lab2.csv")
         return
-    filename = sys.argv[1]
-    try:
-        students = load_students(filename)
-        print(f"Loaded: {len(students)} students")
-        menu(students)
-        save_students(filename, students)
-        print("Saved:", filename)
-    except (OSError, ValueError) as error:
-        print("Error:", error)
+    fileName = argv[1]
+    loadFromFile(fileName)
+    while True:
+        chouse = input("Please specify the action [ C create, U update, D delete, P print, X exit ] ").strip().lower()
+        match chouse:
+            case "c":
+                print("New element will be created:")
+                addNewElement()
+                printAllList()
+            case "u":
+                print("Existing element will be updated")
+                updateElement()
+                printAllList()
+            case "d":
+                print("Element will be deleted")
+                deleteElement()
+            case "p":
+                print("List will be printed")
+                printAllList()
+            case "x":
+                saveToFile(fileName)
+                print("Exit()")
+                break
+            case _:
+                print("Wrong choice")
 
 
 if __name__ == "__main__":

@@ -6,4 +6,5 @@ class Student:
         self.email = email
 
     def __str__(self):
-        return f"{self.name} | {self.phone} | {self.group} | {self.email}"
+        return (f"Student name is {self.name}, Phone is {self.phone}, "
+                f"Group is {self.group}, Email is {self.email}")

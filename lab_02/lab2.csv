@@ -1,5 +1,7 @@
 name,phone,group,email
-Bondar Ivan,0500000002,KB-251,ivan@example.com
-Demydenko Maksym,0500000001,KB-251,maksym@example.com
-Petrenko Artem,0500000005,KB-251,artem@example.com
-Shevchenko Olena,0500000003,KB-251,olena@example.com
+Bob,0500000001,KB-251,bob@example.com
+Demydenko Maksym,0500000002,KB-251,maksym@example.com
+Emma,0500000003,KB-251,emma@example.com
+Jon,0500000004,KB-251,jon@example.com
+Petrenko Artem,0500000006,KB-251,artem@example.com
+Zak,0500000005,KB-251,zak@example.com

@@ -5,27 +5,39 @@ class StudentList:
     def __init__(self):
         self.students = []
 
-    def sort(self):
-        self.students.sort(key=lambda student: student.name.casefold())
+    def printAllList(self):
+        for elem in self.students:
+            print(elem)
 
-    def add(self, student):
-        self.students.append(student)
-        self.sort()
+    def insertSorted(self, newItem):
+        insertPosition = 0
+        for item in self.students:
+            if newItem.name.casefold() > item.name.casefold():
+                insertPosition += 1
+            else:
+                break
+        self.students.insert(insertPosition, newItem)
 
-    def edit(self, index, name, phone, group, email):
-        if not 0 <= index < len(self.students):
-            raise IndexError("Invalid student number")
-        self.students[index] = Student(name, phone, group, email)
-        self.sort()
+    def addNewElement(self, newItem):
+        self.insertSorted(newItem)
 
-    def delete(self, index):
-        if not 0 <= index < len(self.students):
-            raise IndexError("Invalid student number")
-        self.students.pop(index)
+    def findElement(self, name):
+        for item in self.students:
+            if name.casefold() == item.name.casefold():
+                return self.students.index(item)
+        return -1
 
-    def display(self):
-        print("\nNo. | Name | Phone | Group | Email")
-        for i, student in enumerate(self.students, 1):
-            print(f"{i}. {student}")
-        if not self.students:
-            print("No students")
+    def deleteElement(self, name):
+        deletePosition = self.findElement(name)
+        if deletePosition == -1:
+            return False
+        del self.students[deletePosition]
+        return True
+
+    def updateElement(self, name, newItem):
+        updatePosition = self.findElement(name)
+        if updatePosition == -1:
+            return False
+        del self.students[updatePosition]
+        self.insertSorted(newItem)
+        return True

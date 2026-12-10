@@ -1,39 +1,49 @@
-from lab_02 import add_student, edit_student, delete_student, load_students, save_students
 import pytest
+import lab_02 as lab
+
+
+def student(name):
+    return dict(zip(lab.FIELDS, (name, "0500000000", "KB-251", "test@example.com")))
+
+
+@pytest.fixture(autouse=True)
+def reset():
+    lab.students.clear()
+    yield
+    lab.students.clear()
 
 
 def test_add_and_sort():
-    students = []
-    add_student(students, "Z", "1", "KB", "z@example.com")
-    add_student(students, "A", "2", "KB", "a@example.com")
-    assert [s["name"] for s in students] == ["A", "Z"]
-    assert students[0]["phone"] == "2"
+    lab.addNewElement(student("Zak"))
+    lab.addNewElement(student("Bob"))
+    assert [s["name"] for s in lab.students] == ["Bob", "Zak"]
 
 
-def test_edit_and_sort():
-    students = []
-    add_student(students, "A", "1", "KB", "a@example.com")
-    add_student(students, "B", "2", "KB", "b@example.com")
-    edit_student(students, 0, "Z", "3", "KB", "z@example.com")
-    assert [s["name"] for s in students] == ["B", "Z"]
-    assert students[1]["phone"] == "3"
+def test_update_and_sort():
+    lab.addNewElement(student("Bob"))
+    lab.addNewElement(student("Zak"))
+    assert lab.updateElement("Zak", student("Adam"))
+    assert lab.students[0] == student("Adam")
+    assert [s["name"] for s in lab.students] == ["Adam", "Bob"]
 
 
 def test_delete():
-    students = []
-    add_student(students, "A", "1", "KB", "a@example.com")
-    delete_student(students, 0)
-    assert students == []
+    lab.addNewElement(student("Bob"))
+    assert lab.deleteElement("Bob")
+    assert lab.students == []
 
 
-def test_invalid_index():
-    with pytest.raises(IndexError):
-        delete_student([], 0)
+def test_missing_record():
+    assert not lab.updateElement("Nobody", student("Adam"))
+    assert not lab.deleteElement("Nobody")
 
 
 def test_csv_roundtrip(tmp_path):
-    students = []
-    add_student(students, "A", "001", "KB", "a@example.com")
     path = tmp_path / "students.csv"
-    save_students(path, students)
-    assert load_students(path) == students
+    lab.addNewElement(student("Zak"))
+    lab.addNewElement(student("Bob"))
+    expected = lab.students.copy()
+    lab.saveToFile(path)
+    lab.students.clear()
+    lab.loadFromFile(path)
+    assert lab.students == expected

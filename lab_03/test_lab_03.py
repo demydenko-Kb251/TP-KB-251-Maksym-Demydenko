@@ -1,48 +1,54 @@
 from Student import Student
 from StudentList import StudentList
 from Utils import Utils
-import pytest
+
+
+def student(name):
+    return Student(name, "0500000000", "KB-251", "test@example.com")
 
 
 def test_student():
-    student = Student("A", "001", "KB", "a@example.com")
-    assert (student.name, student.phone, student.group, student.email) == ("A", "001", "KB", "a@example.com")
+    s = student("Bob")
+    assert (s.name, s.phone, s.group, s.email) == ("Bob", "0500000000", "KB-251", "test@example.com")
 
 
-def test_add_sort():
+def test_add_and_sort():
     group = StudentList()
-    group.add(Student("Z", "1", "KB", "z@example.com"))
-    group.add(Student("A", "2", "KB", "a@example.com"))
-    assert [s.name for s in group.students] == ["A", "Z"]
-    assert isinstance(group.students[0], Student)
+    group.addNewElement(student("Zak"))
+    group.addNewElement(student("Bob"))
+    assert [s.name for s in group.students] == ["Bob", "Zak"]
+    assert all(isinstance(s, Student) for s in group.students)
 
 
-def test_edit_sort():
+def test_update_and_sort():
     group = StudentList()
-    group.add(Student("A", "1", "KB", "a@example.com"))
-    group.add(Student("B", "2", "KB", "b@example.com"))
-    group.edit(0, "Z", "3", "KB", "z@example.com")
-    assert [s.name for s in group.students] == ["B", "Z"]
-    assert group.students[1].phone == "3"
+    group.addNewElement(student("Bob"))
+    group.addNewElement(student("Zak"))
+    replacement = student("Adam")
+    assert group.updateElement("Zak", replacement)
+    assert group.students[0] is replacement
+    assert [s.name for s in group.students] == ["Adam", "Bob"]
 
 
 def test_delete():
     group = StudentList()
-    group.add(Student("A", "1", "KB", "a@example.com"))
-    group.delete(0)
+    group.addNewElement(student("Bob"))
+    assert group.deleteElement("Bob")
     assert group.students == []
 
 
-def test_invalid_index():
-    with pytest.raises(IndexError):
-        StudentList().delete(0)
+def test_missing_record():
+    group = StudentList()
+    assert not group.deleteElement("Nobody")
+    assert not group.updateElement("Nobody", student("Adam"))
 
 
 def test_csv_roundtrip(tmp_path):
-    group = StudentList()
-    group.add(Student("A", "001", "KB", "a@example.com"))
     path = tmp_path / "students.csv"
-    Utils.save(path, group)
-    loaded = Utils.load(path)
-    assert isinstance(loaded.students[0], Student)
-    assert vars(loaded.students[0]) == vars(group.students[0])
+    group = StudentList()
+    group.addNewElement(student("Zak"))
+    group.addNewElement(student("Bob"))
+    Utils.saveToFile(path, group)
+    loaded = Utils.loadFromFile(path)
+    assert [vars(s) for s in loaded.students] == [vars(s) for s in group.students]
+    assert all(isinstance(s, Student) for s in loaded.students)

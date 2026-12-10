@@ -1,73 +1,105 @@
+# Based on the teacher's lab_01.py example.
+# A sorted list of dictionaries; four fields for each student.
 FIELDS = ("name", "phone", "group", "email")
+students = [
+    {'name': 'Bob', 'phone': '0500000001', 'group': 'KB-251', 'email': 'bob@example.com'},
+    {'name': 'Demydenko Maksym', 'phone': '0500000002', 'group': 'KB-251', 'email': 'maksym@example.com'},
+    {'name': 'Emma', 'phone': '0500000003', 'group': 'KB-251', 'email': 'emma@example.com'},
+    {'name': 'Jon', 'phone': '0500000004', 'group': 'KB-251', 'email': 'jon@example.com'},
+    {'name': 'Zak', 'phone': '0500000005', 'group': 'KB-251', 'email': 'zak@example.com'},
+]
 
 
-def sort_students(students):
-    students.sort(key=lambda student: student["name"].casefold())
+def printAllList():
+    for elem in students:
+        print("Student name is " + elem["name"] + ", Phone is " + elem["phone"]
+              + ", Group is " + elem["group"] + ", Email is " + elem["email"])
 
 
-def add_student(students, name, phone, group, email):
-    students.append(dict(zip(FIELDS, (name, phone, group, email))))
-    sort_students(students)
+def readStudent():
+    name = input("Please enter student name: ").strip()
+    phone = input("Please enter student phone: ").strip()
+    group = input("Please enter student group: ").strip()
+    email = input("Please enter student email: ").strip()
+    return dict(zip(FIELDS, (name, phone, group, email)))
 
 
-def edit_student(students, index, name, phone, group, email):
-    if not 0 <= index < len(students):
-        raise IndexError("Invalid student number")
-    students[index] = dict(zip(FIELDS, (name, phone, group, email)))
-    sort_students(students)
+def insertSorted(newItem):
+    # Find the insert position, as in the original example.
+    insertPosition = 0
+    for item in students:
+        if newItem["name"].casefold() > item["name"].casefold():
+            insertPosition += 1
+        else:
+            break
+    students.insert(insertPosition, newItem)
 
 
-def delete_student(students, index):
-    if not 0 <= index < len(students):
-        raise IndexError("Invalid student number")
-    students.pop(index)
+def addNewElement(newItem=None):
+    if newItem is None:
+        newItem = readStudent()
+    insertSorted(newItem)
+    print("New element has been added")
 
 
-def print_students(students):
-    print("\nNo. | Name | Phone | Group | Email")
-    for i, student in enumerate(students, 1):
-        print(f"{i}. " + " | ".join(student[field] for field in FIELDS))
-    if not students:
-        print("No students")
+def findElement(name):
+    for item in students:
+        if name.casefold() == item["name"].casefold():
+            return students.index(item)
+    return -1
 
 
-def read_student():
-    return tuple(input(field + ": ").strip() for field in FIELDS)
+def deleteElement(name=None):
+    if name is None:
+        name = input("Please enter name to be deleted: ").strip()
+    deletePosition = findElement(name)
+    if deletePosition == -1:
+        print("Element was not found")
+        return False
+    del students[deletePosition]
+    print("Element has been deleted")
+    return True
 
 
-def menu(students):
-    while True:
-        command = input("\nadd / edit / delete / print / exit: ").strip().lower()
-        try:
-            if command == "add":
-                add_student(students, *read_student())
-                print("Student added")
-            elif command == "edit":
-                print_students(students)
-                index = int(input("Student number: ")) - 1
-                if not 0 <= index < len(students):
-                    raise IndexError("Invalid student number")
-                edit_student(students, index, *read_student())
-                print("Student updated")
-            elif command == "delete":
-                print_students(students)
-                delete_student(students, int(input("Student number: ")) - 1)
-                print("Student deleted")
-            elif command == "print":
-                print_students(students)
-            elif command == "exit":
-                break
-            else:
-                print("Unknown command")
-        except (ValueError, IndexError) as error:
-            print("Error:", error)
+def updateElement(name=None, newItem=None):
+    if name is None:
+        name = input("Please enter name to be updated: ").strip()
+    updatePosition = findElement(name)
+    if updatePosition == -1:
+        print("Element was not found")
+        return False
+    if newItem is None:
+        newItem = readStudent()
+    # Delete the old record and insert the updated one in sorted order.
+    del students[updatePosition]
+    insertSorted(newItem)
+    print("Element has been updated")
+    return True
 
 
 def main():
-    students = []
-    add_student(students, "Demydenko Maksym", "0500000001", "KB-251", "maksym@example.com")
-    add_student(students, "Bondar Ivan", "0500000002", "KB-251", "ivan@example.com")
-    menu(students)
+    while True:
+        chouse = input("Please specify the action [ C create, U update, D delete, P print, X exit ] ").strip().lower()
+        match chouse:
+            case "c":
+                print("New element will be created:")
+                addNewElement()
+                printAllList()
+            case "u":
+                print("Existing element will be updated")
+                updateElement()
+                printAllList()
+            case "d":
+                print("Element will be deleted")
+                deleteElement()
+            case "p":
+                print("List will be printed")
+                printAllList()
+            case "x":
+                print("Exit()")
+                break
+            case _:
+                print("Wrong choice")
 
 
 if __name__ == "__main__":
